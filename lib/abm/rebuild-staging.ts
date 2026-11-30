@@ -634,6 +634,37 @@ export async function getAbmStagedCatalogNumbers(kind: AbmStagedRecord["kind"]):
   return Array.from(new Set(catalogNumbers));
 }
 
+const STAGED_DETAIL_CATALOG_NUMBERS_QUERY = `*[
+  _type == "abmRebuildDetailChunk"
+  && version == $version
+  && kind == $kind
+  && count(records[key in $keys]) > 0
+]{
+  "records": records[key in $keys]{key}
+}`;
+
+/** Some collection products have a reviewed detail page but no inventory row yet. */
+export async function getAbmStagedDetailCatalogNumbers(
+  kind: AbmStagedRecord["kind"],
+  catalogNumbers: readonly string[],
+): Promise<string[]> {
+  const candidates = new Map(catalogNumbers
+    .map((sku) => String(sku || "").trim())
+    .filter(Boolean)
+    .map((sku) => [`${kind}:${sku.toLowerCase()}`, sku]));
+  if (!candidates.size) return [];
+
+  const chunks = await sanityCdnClient.fetch<Array<{ records?: Array<{ key?: string }> }>>(
+    STAGED_DETAIL_CATALOG_NUMBERS_QUERY,
+    { version: ABM_REBUILD_VERSION, kind, keys: Array.from(candidates.keys()) },
+    PUBLIC_CATALOG_CACHE,
+  );
+  return Array.from(new Set((Array.isArray(chunks) ? chunks : [])
+    .flatMap((chunk) => chunk.records || [])
+    .map((record) => candidates.get(String(record.key || "").trim().toLowerCase()))
+    .filter((sku): sku is string => Boolean(sku))));
+}
+
 const STAGED_COUNT_QUERY = `select(
   $kind == "product" => count(*[
     _type == "abmRebuildChunk"

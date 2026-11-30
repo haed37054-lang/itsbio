@@ -178,12 +178,40 @@ function restoreGrowthFactorTools(doc: Document) {
 /** The imported breast collection keeps its tables but loses ABM's filter controls. */
 export function restoreBreastCancerFilters(doc: Document) {
   const sections = [
-    { tableId: "breast-table", sectionId: "cell-lines-content", column: 2, allLabel: "All", countLabel: "models" },
-    { tableId: "gene-tools-table", sectionId: "gene-tools-content", column: 1, allLabel: "All Species", countLabel: "gene tools" },
+    { tableId: "breast-table", sectionId: "cell-lines-content", column: 2, allLabel: "All" },
+    { tableId: "gene-tools-table", sectionId: "gene-tools-content", column: 1, allLabel: "All Species" },
   ] as const;
   if (!sections.every(({ tableId }) => doc.getElementById(tableId))) return;
 
-  sections.forEach(({ tableId, sectionId, column, allLabel, countLabel }) => {
+  // Four linked primary-cell rows were omitted from the imported HTML, while
+  // ABM's collection lists them between comparative and TNBC models.
+  const cellTable = doc.getElementById("breast-table") as HTMLTableElement;
+  const cellBody = cellTable.querySelector("tbody");
+  const firstTnbc = Array.from(cellBody?.rows || []).find((row) => collapseWs(row.cells[2]?.textContent || "") === "Triple Negative Breast Cancer") || null;
+  const primaryCells = [
+    ["T4036", "Human Primary Mammary Epithelial Cells", "Human"],
+    ["T5440", "Human Primary Mammary Microvascular Endothelial Cells", "Human"],
+    ["T4551", "Mouse Primary Mammary Smooth Muscle Cells", "Mouse"],
+    ["T4851", "Rat Primary Mammary Smooth Muscle Cells", "Rat"],
+  ] as const;
+  if (cellBody && firstTnbc) primaryCells.forEach(([sku, name, species]) => {
+    if (Array.from(cellBody.rows).some((row) => collapseWs(row.cells[0]?.textContent || "") === sku)) return;
+    const row = cellBody.insertRow(firstTnbc.sectionRowIndex);
+    [sku, name, "Primary Mammary Cells", species, "Primary Cell"].forEach((value, index) => {
+      const cell = row.insertCell();
+      if (index > 1) {
+        cell.textContent = value;
+      } else {
+        const link = doc.createElement("a");
+        link.className = "abm-product-table-link";
+        link.href = `/products/abm/staged/product/${sku}`;
+        link.textContent = value;
+        cell.appendChild(link);
+      }
+    });
+  });
+
+  sections.forEach(({ tableId, sectionId, column, allLabel }) => {
     const section = doc.getElementById(sectionId);
     const table = section?.querySelector<HTMLTableElement>(`#${tableId}`);
     const toolbar = section?.querySelector<HTMLElement>(".filter-wrap");
@@ -208,13 +236,6 @@ export function restoreBreastCancerFilters(doc: Document) {
         : allLabel;
       toolbar.appendChild(button);
     });
-
-    const count = doc.createElement("span");
-    count.className = "abm-breast-filter-count";
-    count.dataset.abmBreastFilterCount = tableId;
-    count.setAttribute("aria-live", "polite");
-    count.textContent = `${rows.length} ${countLabel}`;
-    toolbar.appendChild(count);
   });
 }
 
@@ -227,18 +248,14 @@ export function applyBreastCancerFilter(root: HTMLElement, button: HTMLButtonEle
 
   const column = tableId === "breast-table" ? 2 : 1;
   const selected = collapseWs(button.dataset.filterValue || "");
-  let visible = 0;
   const rows = Array.from(table.querySelectorAll<HTMLTableRowElement>("tbody tr"));
   rows.forEach((row) => {
     const matches = !selected || collapseWs(row.cells[column]?.textContent || "") === selected;
     row.hidden = !matches;
-    if (matches) visible += 1;
   });
   toolbar.querySelectorAll<HTMLButtonElement>("[data-abm-breast-filter-table]").forEach((option) => {
     option.setAttribute("aria-pressed", option === button ? "true" : "false");
   });
-  const count = toolbar.querySelector<HTMLElement>("[data-abm-breast-filter-count]");
-  if (count) count.textContent = `${visible} ${tableId === "breast-table" ? "models" : "gene tools"}`;
 }
 
 const IMMORTALIZATION_TABS = [

@@ -19,7 +19,29 @@ Object.assign(globalThis, {
   HTMLTableRowElement: browser.window.HTMLTableRowElement,
 });
 
-const { sanitizeAndStyle } = await import("../components/site/HtmlContent.tsx");
+const { sanitizeAndStyle, applyBreastCancerFilter } = await import("../components/site/HtmlContent.tsx");
+const breastCollection = new JSDOM(sanitizeAndStyle(`
+<section id="cell-lines-content"><div class="filter-wrap"></div><table id="breast-table"><tbody>
+<tr><td><a href="/products/abm/staged/product/T1">T1</a></td><td>Model One</td><td>Triple Negative Breast Cancer</td></tr>
+<tr><td><a href="/products/abm/staged/product/T2">T2</a></td><td>Model Two</td><td>Drug Resistant</td></tr>
+</tbody></table></section>
+<section id="gene-tools-content"><div class="filter-wrap"></div><table id="gene-tools-table"><tbody>
+<tr><td>AKT1</td><td>Human (H. sapiens)</td><td><a href="/products/abm/staged/product/LV1">Lentivirus</a></td></tr>
+<tr><td>Akt1</td><td>Mouse (M. musculus)</td><td><a href="/products/abm/staged/product/LV2">Lentivirus</a></td></tr>
+</tbody></table></section>`, "https://www.abmgood.com", "abm-landing"), { url: "https://www.itsbio.co.kr" }).window.document;
+const breastRoot = breastCollection.body;
+assert.equal(breastRoot.querySelectorAll(".abm-breast-filters").length, 2, "Both imported filter placeholders should become controls");
+assert.deepEqual([...breastRoot.querySelectorAll('#gene-tools-content .abm-breast-filter-button')].map((el) => el.textContent), ["All Species", "Human", "Mouse"]);
+const mouseFilter = breastRoot.querySelector('#gene-tools-content [data-filter-value="Mouse (M. musculus)"]');
+applyBreastCancerFilter(breastRoot, mouseFilter);
+assert.deepEqual([...breastRoot.querySelectorAll("#gene-tools-table tbody tr")].map((row) => row.hidden), [true, false]);
+assert.equal(mouseFilter.getAttribute("aria-pressed"), "true");
+assert.equal(breastRoot.querySelector("#gene-tools-content .abm-breast-filter-count").textContent, "1 gene tools");
+assert.equal(breastRoot.querySelector('#gene-tools-table a').getAttribute("href"), "/products/abm/staged/product/LV1", "Filtering must preserve product links");
+applyBreastCancerFilter(breastRoot, breastRoot.querySelector('#gene-tools-content [data-filter-value=""]'));
+assert.deepEqual([...breastRoot.querySelectorAll("#gene-tools-table tbody tr")].map((row) => row.hidden), [false, false]);
+applyBreastCancerFilter(breastRoot, breastRoot.querySelector('#cell-lines-content [data-filter-value="Drug Resistant"]'));
+assert.deepEqual([...breastRoot.querySelectorAll("#breast-table tbody tr")].map((row) => row.hidden), [true, false]);
 const rnase = new JSDOM(sanitizeAndStyle(`<table><tbody><tr><td>Description</td><td>
 <table><tbody><tr><td>Save 20% when you buy abm's RNase R bundled with RNaseOFF Ribonuclease Inhibitor. Click <a href="https://www.abmgood.com/rnase-r-with-rnaseoff-bundle.html">here</a> and add this bundle to your cart to save instantly!</td></tr></tbody></table>
 <p>RNase R efficiently digests linear RNA species.</p>

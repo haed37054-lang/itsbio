@@ -416,12 +416,6 @@
   background: var(--cellular-orange);
   color: #fff;
 }
-.abm-cellular-rich .abm-breast-filter-count {
-  margin-left: auto;
-  color: var(--cellular-muted);
-  font-size: 12px;
-  white-space: nowrap;
-}
 .abm-cellular-rich :is(#breast-table, #gene-tools-table) tbody tr[hidden] { display: none; }
 
 .abm-cellular-rich :is(.table-wrap, .table-responsive) {

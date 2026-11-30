@@ -411,6 +411,35 @@
 .abm-cellular-rich tbody tr:hover td { background: #fff9f5; }
 .abm-cellular-rich .orange-link { color: var(--cellular-orange-dark); font-weight: 750; text-decoration: none; }
 
+/* Seven descriptive columns need their own space on the hair follicle page.
+   Keep the catalog number compact and let the table scroll inside its card. */
+.abm-cellular-rich .abm-table-scroll:has(> #hair-table) {
+  margin: 0;
+  overflow-x: auto !important;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 #fff;
+}
+.abm-cellular-rich .abm-table-scroll:has(> #hair-table)::-webkit-scrollbar {
+  display: block;
+  height: 7px;
+}
+#abm-catalog-content main .itsbio-html #hair-table {
+  width: 100% !important;
+  min-width: 1260px !important;
+  table-layout: fixed !important;
+}
+#abm-catalog-content main .itsbio-html #hair-table tr > :is(th, td) {
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+}
+#abm-catalog-content main .itsbio-html #hair-table tr > :nth-child(1) { width: 9% !important; }
+#abm-catalog-content main .itsbio-html #hair-table tr > :nth-child(2) { width: 29% !important; }
+#abm-catalog-content main .itsbio-html #hair-table tr > :nth-child(3) { width: 13% !important; }
+#abm-catalog-content main .itsbio-html #hair-table tr > :nth-child(4) { width: 11% !important; }
+#abm-catalog-content main .itsbio-html #hair-table tr > :nth-child(5) { width: 12% !important; }
+#abm-catalog-content main .itsbio-html #hair-table tr > :nth-child(6) { width: 10% !important; }
+#abm-catalog-content main .itsbio-html #hair-table tr > :nth-child(7) { width: 16% !important; }
+
 /* Conventional imported category/editorial pages */
 .abm-cellular-editorial,
 .abm-cellular-article {

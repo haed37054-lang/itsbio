@@ -20,13 +20,14 @@ Object.assign(globalThis, {
 });
 
 const { sanitizeAndStyle, applyBreastCancerFilter } = await import("../components/site/HtmlContent.tsx");
+const akt1SourceUrl = "https://www.abmgood.com/AKT1-Lentiviral-Vector-Human-CMV-pLenti-GIII-CMV-LC111710.html";
 const breastCollection = new JSDOM(sanitizeAndStyle(`
 <section id="cell-lines-content"><div class="filter-wrap"></div><table id="breast-table"><tbody>
 <tr><td><a href="/products/abm/staged/product/T2">T2</a></td><td>Model Two</td><td>Drug Resistant</td></tr>
 <tr><td><a href="/products/abm/staged/product/T1">T1</a></td><td>Model One</td><td>Triple Negative Breast Cancer</td></tr>
 </tbody></table></section>
 <section id="gene-tools-content"><div class="filter-wrap"></div><table id="gene-tools-table"><tbody>
-<tr><td>AKT1</td><td>Human (H. sapiens)</td><td><a href="/products/abm/staged/product/LV1">Lentivirus</a></td></tr>
+<tr><td>AKT1</td><td>Human (H. sapiens)</td><td><a href="/products/abm/legacy?u=${encodeURIComponent(akt1SourceUrl)}">Lentivirus</a></td></tr>
 <tr><td>Akt1</td><td>Mouse (M. musculus)</td><td><a href="/products/abm/staged/product/LV2">Lentivirus</a></td></tr>
 </tbody></table></section>`, "https://www.abmgood.com", "abm-landing"), { url: "https://www.itsbio.co.kr" }).window.document;
 const breastRoot = breastCollection.body;
@@ -44,7 +45,12 @@ const mouseFilter = breastRoot.querySelector('#gene-tools-content [data-filter-v
 applyBreastCancerFilter(breastRoot, mouseFilter);
 assert.deepEqual([...breastRoot.querySelectorAll("#gene-tools-table tbody tr")].map((row) => row.hidden), [true, false]);
 assert.equal(mouseFilter.getAttribute("aria-pressed"), "true");
-assert.equal(breastRoot.querySelector('#gene-tools-table a').getAttribute("href"), "/products/abm/staged/product/LV1", "Filtering must preserve product links");
+const akt1Link = breastRoot.querySelector("#gene-tools-table a");
+assert.equal(akt1Link.getAttribute("href"), akt1SourceUrl, "Gene tools must keep their exact ABM product URL");
+assert.equal(akt1Link.getAttribute("target"), "_blank");
+assert.equal(akt1Link.getAttribute("rel"), "noopener noreferrer");
+assert.equal(breastRoot.querySelectorAll('#gene-tools-table a[href*="/products/abm/products?q="]').length, 0);
+assert.equal(breastRoot.querySelector('#gene-tools-table tbody tr:nth-child(2) a').getAttribute("href"), "/products/abm/staged/product/LV2", "Existing ITS BIO product links remain unchanged");
 applyBreastCancerFilter(breastRoot, breastRoot.querySelector('#gene-tools-content [data-filter-value=""]'));
 assert.deepEqual([...breastRoot.querySelectorAll("#gene-tools-table tbody tr")].map((row) => row.hidden), [false, false]);
 applyBreastCancerFilter(breastRoot, breastRoot.querySelector('#cell-lines-content [data-filter-value="Drug Resistant"]'));

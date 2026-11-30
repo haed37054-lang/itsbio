@@ -183,6 +183,17 @@ export function restoreBreastCancerFilters(doc: Document) {
   ] as const;
   if (!sections.every(({ tableId }) => doc.getElementById(tableId))) return;
 
+  // The gene tool labels point to specific ABM products. The shared legacy
+  // resolver falls back to an ITS BIO search for these uncatalogued vectors.
+  doc.querySelectorAll<HTMLAnchorElement>("#gene-tools-table a[href]").forEach((anchor) => {
+    const href = anchor.getAttribute("href") || "";
+    const officialTarget = extractLegacyAbmTarget(href) || (isOfficialAbmUrl(href) ? href : "");
+    if (!isOfficialAbmUrl(officialTarget)) return;
+    anchor.setAttribute("href", officialTarget);
+    anchor.setAttribute("target", "_blank");
+    anchor.setAttribute("rel", "noopener noreferrer");
+  });
+
   // Four linked primary-cell rows were omitted from the imported HTML, while
   // ABM's collection lists them between comparative and TNBC models.
   const cellTable = doc.getElementById("breast-table") as HTMLTableElement;

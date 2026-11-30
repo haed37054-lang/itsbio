@@ -1,5 +1,5 @@
 import { PUBLIC_CATALOG_CACHE, sanityCdnClient, sanityClient } from "@/lib/sanity/sanity.client";
-import { findOfficialAbmCellModelProduct } from "@/lib/abm/cell-model-data";
+import { OFFICIAL_ABM_CELL_MODEL_PRODUCTS, findOfficialAbmCellModelProduct } from "@/lib/abm/cell-model-data";
 import { findOfficialAbmCellDetail } from "@/lib/abm/cell-detail-data";
 import { applyReviewedAbmProductDetail } from "@/lib/abm/reviewed-product-details";
 import { applyReviewedAbmProductImages, reviewedAbmProductImages } from "@/lib/abm/product-image-review";
@@ -626,6 +626,10 @@ export async function getAbmStagedCatalogNumbers(kind: AbmStagedRecord["kind"]):
     .filter(Boolean);
   if (kind === "product") {
     catalogNumbers.push(...Object.values(VERIFIED_EXPRESSION_SYSTEM_PRODUCTS).map((record) => record.sku));
+    // Cell model details are served from the reviewed local catalog rather
+    // than Sanity's rebuild chunks. Their SKUs are valid staged product routes
+    // and must be included when linking Cat.No. rows in collection tables.
+    catalogNumbers.push(...OFFICIAL_ABM_CELL_MODEL_PRODUCTS.map((record) => record.sku || "").filter(Boolean));
   }
   return Array.from(new Set(catalogNumbers));
 }

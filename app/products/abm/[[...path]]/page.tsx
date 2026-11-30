@@ -41,6 +41,7 @@ import {
 } from "@/lib/abm/catalog-taxonomy";
 import {
   getAbmStagedCatalogNumbers,
+  getAbmStagedDetailCatalogNumbers,
   getAbmStagedRecordCount,
   getAbmStagedRecords,
   getAbmStagedServiceLanding,
@@ -1134,11 +1135,20 @@ export default async function AbmProductsPathPage({
         getAbmStagedCatalogNumbers("service"),
       ])
     : [[], []];
+  const knownProductKeys = new Set(allProductCatalogNumbers.map((sku) => sku.toLowerCase()));
+  const detailOnlyProductCatalogNumbers = await getAbmStagedDetailCatalogNumbers(
+    "product",
+    tableCatalogNumbers.filter((sku) => !knownProductKeys.has(sku.toLowerCase())),
+  );
   const productCatalogNumbers = tableCatalogNumbers.length
-    ? allProductCatalogNumbers.filter((sku) => tableCatalogKeys.has(sku.toLowerCase()))
+    ? [
+        ...allProductCatalogNumbers.filter((sku) => tableCatalogKeys.has(sku.toLowerCase())),
+        ...detailOnlyProductCatalogNumbers,
+      ]
     : undefined;
+  const productCatalogKeys = new Set((productCatalogNumbers || []).map((sku) => sku.toLowerCase()));
   const serviceCatalogNumbers = tableCatalogNumbers.length
-    ? allServiceCatalogNumbers.filter((sku) => tableCatalogKeys.has(sku.toLowerCase()))
+    ? allServiceCatalogNumbers.filter((sku) => tableCatalogKeys.has(sku.toLowerCase()) && !productCatalogKeys.has(sku.toLowerCase()))
     : [];
 
   const fallbackHtmlRaw = blocksForRender.length

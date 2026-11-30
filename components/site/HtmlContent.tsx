@@ -175,6 +175,72 @@ function restoreGrowthFactorTools(doc: Document) {
   ]);
 }
 
+/** The imported breast collection keeps its tables but loses ABM's filter controls. */
+export function restoreBreastCancerFilters(doc: Document) {
+  const sections = [
+    { tableId: "breast-table", sectionId: "cell-lines-content", column: 2, allLabel: "All", countLabel: "models" },
+    { tableId: "gene-tools-table", sectionId: "gene-tools-content", column: 1, allLabel: "All Species", countLabel: "gene tools" },
+  ] as const;
+  if (!sections.every(({ tableId }) => doc.getElementById(tableId))) return;
+
+  sections.forEach(({ tableId, sectionId, column, allLabel, countLabel }) => {
+    const section = doc.getElementById(sectionId);
+    const table = section?.querySelector<HTMLTableElement>(`#${tableId}`);
+    const toolbar = section?.querySelector<HTMLElement>(".filter-wrap");
+    if (!table || !toolbar || toolbar.querySelector("button")) return;
+
+    const rows = Array.from(table.querySelectorAll<HTMLTableRowElement>("tbody tr"));
+    const options = Array.from(new Set(rows.map((row) => collapseWs(row.cells[column]?.textContent || "")).filter(Boolean)));
+    toolbar.classList.add("abm-breast-filters");
+    toolbar.setAttribute("role", "group");
+    toolbar.setAttribute("aria-label", tableId === "breast-table" ? "Filter cell lines by model type" : "Filter gene tools by species");
+
+    ["", ...options].forEach((value) => {
+      const button = doc.createElement("button");
+      button.type = "button";
+      button.className = "abm-breast-filter-button";
+      button.dataset.abmBreastFilterTable = tableId;
+      button.dataset.filterValue = value;
+      button.setAttribute("aria-pressed", value ? "false" : "true");
+      button.textContent = value
+        ? tableId === "gene-tools-table" ? value.split(" (")[0]
+          : value === "Normal / Immortalized / Comparative" ? "Normal / Comparative" : value
+        : allLabel;
+      toolbar.appendChild(button);
+    });
+
+    const count = doc.createElement("span");
+    count.className = "abm-breast-filter-count";
+    count.dataset.abmBreastFilterCount = tableId;
+    count.setAttribute("aria-live", "polite");
+    count.textContent = `${rows.length} ${countLabel}`;
+    toolbar.appendChild(count);
+  });
+}
+
+export function applyBreastCancerFilter(root: HTMLElement, button: HTMLButtonElement) {
+  const tableId = button.dataset.abmBreastFilterTable;
+  if (tableId !== "breast-table" && tableId !== "gene-tools-table") return;
+  const table = root.querySelector<HTMLTableElement>(`#${tableId}`);
+  const toolbar = button.closest<HTMLElement>(".abm-breast-filters");
+  if (!table || !toolbar) return;
+
+  const column = tableId === "breast-table" ? 2 : 1;
+  const selected = collapseWs(button.dataset.filterValue || "");
+  let visible = 0;
+  const rows = Array.from(table.querySelectorAll<HTMLTableRowElement>("tbody tr"));
+  rows.forEach((row) => {
+    const matches = !selected || collapseWs(row.cells[column]?.textContent || "") === selected;
+    row.hidden = !matches;
+    if (matches) visible += 1;
+  });
+  toolbar.querySelectorAll<HTMLButtonElement>("[data-abm-breast-filter-table]").forEach((option) => {
+    option.setAttribute("aria-pressed", option === button ? "true" : "false");
+  });
+  const count = toolbar.querySelector<HTMLElement>("[data-abm-breast-filter-count]");
+  if (count) count.textContent = `${visible} ${tableId === "breast-table" ? "models" : "gene tools"}`;
+}
+
 const IMMORTALIZATION_TABS = [
   ["sv40t", "SV40T + Bundles"],
   ["htert", "hTERT"],
@@ -1764,6 +1830,7 @@ export function sanitizeAndStyle(
   }
 
   if (isAbmLanding) restoreCollectionCardActions(doc);
+  if (isAbmLanding) restoreBreastCancerFilters(doc);
   if (isAbmLanding) normalizeCasProteinResources(doc);
 
   // 8) 빈 요소 정리
@@ -1897,6 +1964,12 @@ export default function HtmlContent({
         input.value = "";
         filterGrowthCatalog("");
         input.focus();
+        return;
+      }
+
+      const breastFilter = target.closest<HTMLButtonElement>("[data-abm-breast-filter-table]");
+      if (breastFilter && root.contains(breastFilter)) {
+        applyBreastCancerFilter(root, breastFilter);
         return;
       }
 

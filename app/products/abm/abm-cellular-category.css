@@ -387,6 +387,43 @@
 .abm-cellular-rich .collapse-icon { color: var(--cellular-orange); font-weight: 800; }
 .abm-cellular-rich :is(.collapse-content, .faq-answer) { padding: 20px 21px; }
 
+.abm-cellular-rich .abm-breast-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 18px;
+}
+.abm-cellular-rich .abm-breast-filter-button {
+  min-height: 36px;
+  padding: 7px 13px;
+  border: 1px solid #eadbd2;
+  border-radius: 999px;
+  background: #fff;
+  color: #354052;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.abm-cellular-rich .abm-breast-filter-button:is(:hover, :focus-visible) {
+  border-color: var(--cellular-orange);
+  color: var(--cellular-orange-dark);
+}
+.abm-cellular-rich .abm-breast-filter-button[aria-pressed="true"] {
+  border-color: var(--cellular-orange);
+  background: var(--cellular-orange);
+  color: #fff;
+}
+.abm-cellular-rich .abm-breast-filter-count {
+  margin-left: auto;
+  color: var(--cellular-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.abm-cellular-rich :is(#breast-table, #gene-tools-table) tbody tr[hidden] { display: none; }
+
 .abm-cellular-rich :is(.table-wrap, .table-responsive) {
   width: 100%;
   margin: 20px 0 30px;

@@ -4,6 +4,17 @@ import Link from "next/link";
 import Breadcrumb from "@/components/site/Breadcrumb";
 import PageHero from "@/components/site/PageHero";
 
+export const metadata = {
+  title: "연구용 시약·실험장비 제품 카탈로그",
+  description: "이츠바이오에서 ABM, Kent Scientific, Thistle Scientific 등 브랜드별 연구용 시약과 실험장비를 찾아보세요. 제품명이나 카탈로그 번호로 검색할 수 있습니다.",
+  alternates: { canonical: "/products" },
+  openGraph: {
+    title: "연구용 시약·실험장비 제품 카탈로그 | 이츠바이오",
+    description: "제품명 또는 카탈로그 번호로 검색하거나 브랜드별 제품을 살펴보세요.",
+    url: "/products",
+  },
+};
+
 type Brand = {
   key: string;
   name: string;

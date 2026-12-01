@@ -21,6 +21,11 @@ export const AFFINITY_PRODUCTS: AffinityProduct[] = (catalog as unknown as Affin
 }));
 export const AFFINITY_RETAINED_PRODUCTS: AffinityProduct[] = (retained as unknown as AffinityProduct[]).map(product => ({...product,images:[referenceMedia[product.kind],...product.images]}));
 export const AFFINITY_ALL_PRODUCTS = [...AFFINITY_PRODUCTS,...AFFINITY_RETAINED_PRODUCTS];
+export function affinityCategoryProducts(category = "") {
+  const source = category === "covid-19" ? AFFINITY_ALL_PRODUCTS : AFFINITY_PRODUCTS;
+  return category ? source.filter(product => product.categories.includes(category)) : source;
+}
+
 export const AFFINITY_CATEGORIES = categories;
 export const affinityProductHref = (product: Pick<AffinityProduct, "slug">) => `/products/affinity/item/${encodeURIComponent(product.slug)}`;
 export const affinityCategoryHref = (slug: string) => `/products/affinity/${slug}`;

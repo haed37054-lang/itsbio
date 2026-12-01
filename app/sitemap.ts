@@ -57,10 +57,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     sanityCdnClient.fetch<SlugRow[]>(`*[_type == "promotion" && (!defined(isActive) || isActive == true) && defined(slug.current)]{ "slug": slug.current, "updatedAt": _updatedAt }`, {}, PUBLIC_CATALOG_CACHE),
   ]);
 
-  const now = new Date();
   const entries: MetadataRoute.Sitemap = CORE_ROUTES.map((path) => ({
     url: absoluteSiteUrl(path),
-    lastModified: now,
     changeFrequency: path === "/" || path === "/products" ? "weekly" : "monthly",
     priority: path === "/" ? 1 : path.startsWith("/products") ? 0.8 : 0.6,
   }));

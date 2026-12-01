@@ -103,3 +103,23 @@ test("all product-detail templates keep the shared metadata and no visible SEO b
   assert.ok(!/<(?:section|p|div)\b/.test(component), "SEO metadata must not render a promotional block");
   console.log(`Checked ${details.length} product-detail templates.`);
 });
+
+test("catalog pagination gives each real page a canonical URL", async () => {
+  const { paginatedCatalogMetadata } = await import("../lib/catalog-category-metadata.ts");
+  const info = { title: "Lab Products", brand: "AIMS", path: "/products/aims" };
+  const canonical = (page, total = 39) => paginatedCatalogMetadata(info, page, total).alternates.canonical;
+  assert.equal(canonical("2"), "/products/aims?page=2");
+  assert.equal(canonical("999"), canonical("2"));
+  for (const page of [undefined, "1", "-1", "1.5", "abc"]) assert.equal(canonical(page), info.path);
+  assert.equal(canonical("2", 0), info.path);
+  const filtered = paginatedCatalogMetadata({ ...info, noIndex: true }, "2", 39);
+  assert.equal(filtered.robots.index, false);
+  assert.equal(filtered.alternates.canonical, info.path);
+});
+
+test("Korean product labels distinguish instruments from compatible accessories", () => {
+  const title = (name) => productSearchMetadata({ name, brand: "Thistle Scientific", path: "/products/thistle" }).title.absolute;
+  assert.match(title("VORTEXM2"), /볼텍스 믹서/);
+  assert.match(title("EZEE Quantum 10 Refrigerated Centrifuge"), /냉장 원심분리기/);
+  assert.doesNotMatch(title("Rotor for EZEE Quantum 10 Refrigerated Centrifuge"), /냉장 원심분리기/);
+});

@@ -43,6 +43,12 @@ export function productSearchLabel(name: string): string {
     [/\bmoisture\s+(?:meter|tester)s?\b/i, "수분 측정기"],
     [/\b(?:horizontal|vertical)\s+(?:gel\s+)?electrophoresis\s+system\b/i, "전기영동 장비"],
     [/\bribonuclease\s+inhibitor\b/i, "RNase 억제제"],
+    [/^VORTEXM2$/i, "볼텍스 믹서"],
+    [/^EZ-Cytox(?: Plus)?$/i, "세포 생존율 분석 키트"],
+    [/^EZEE Quantum \d+ Refrigerated Centrifuge$/i, "냉장 원심분리기"],
+    [/^EZEE Quantum \d+ Centrifuge$/i, "원심분리기"],
+    [/^EZEEcycler\b.*\bThermal Cycler$/i, "PCR 장비"],
+    [/^Mini Incubator\s*[–-]\s*17L Capacity$/i, "미니 배양기"],
     [/^ItsAgarose Tablets$/i, "아가로스 정제"],
   ];
   return labels.find(([pattern]) => pattern.test(title))?.[1] || "";

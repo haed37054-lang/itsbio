@@ -13,7 +13,6 @@ type Brand = {
   logo?: string;
   href: string;
   tags: string[];
-  liveCatalog?: boolean;
 };
 
 const BRANDS: Brand[] = [
@@ -26,7 +25,6 @@ const BRANDS: Brand[] = [
     logo: "/partners/abm-logo-1.png",
     href: "/products/abm",
     tags: ["Research Reagents", "Cell Biology", "Custom Services"],
-    liveCatalog: true,
   },
   {
     key: "kent",
@@ -37,11 +35,9 @@ const BRANDS: Brand[] = [
     logo: "/partners/KentScientific-logo.png",
     href: "/products/kent",
     tags: ["Anesthesia", "Ventilation", "Monitoring"],
-    liveCatalog: true,
   },
   {
     key: "cleaver",
-    liveCatalog: true,
     name: "Thistle Scientific",
     shortName: "Thistle Scientific",
     eyebrow: "LABORATORY EQUIPMENT",
@@ -136,7 +132,7 @@ function BrandCard({ brand }: { brand: Brand }) {
     <article className="group relative flex min-h-[340px] flex-col overflow-hidden rounded-[28px] border border-slate-200 bg-white p-6 shadow-[0_12px_32px_rgba(15,23,42,0.05)] transition duration-300 hover:-translate-y-1 hover:border-orange-200 hover:shadow-[0_22px_50px_rgba(15,23,42,0.09)] md:p-7">
       <div className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full border border-orange-100 opacity-0 transition duration-300 group-hover:opacity-100" />
 
-      <div className="flex min-h-16 items-start justify-between gap-4">
+      <div className="flex min-h-16 items-start">
         {brand.logo ? (
           <div className="relative h-16 w-[180px]">
             <Image src={brand.logo} alt={`${brand.name} logo`} fill className="object-contain object-left" sizes="180px" />
@@ -144,9 +140,6 @@ function BrandCard({ brand }: { brand: Brand }) {
         ) : (
           <div className="flex h-16 items-center text-2xl font-black tracking-[-0.04em] text-[#071d43]">{brand.shortName}</div>
         )}
-        <span className={`rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] ${brand.liveCatalog ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>
-          {brand.liveCatalog ? "Catalog live" : "Preparing"}
-        </span>
       </div>
 
       <div className="mt-7 text-[11px] font-bold uppercase tracking-[0.2em] text-orange-600">{brand.eyebrow}</div>
@@ -161,7 +154,7 @@ function BrandCard({ brand }: { brand: Brand }) {
 
       <div className="mt-auto pt-7">
         <Link href={brand.href} className="inline-flex items-center gap-3 text-sm font-semibold text-slate-900 transition group-hover:text-orange-600">
-          {brand.liveCatalog ? "Browse catalog" : "View brand"}
+          Browse catalog
           <span aria-hidden className="transition-transform group-hover:translate-x-1">→</span>
         </Link>
       </div>
@@ -213,7 +206,7 @@ export default function ProductsPage() {
             <h2 className="mt-2 text-3xl font-semibold tracking-[-0.035em] text-[#071d43] md:text-4xl">Explore by brand</h2>
           </div>
           <p className="max-w-xl text-sm leading-7 text-slate-600 md:text-right">
-            ABM and Kent catalogs are available now. Other brand catalogs are being prepared inside ITSBio so every partner can be explored without leaving the site.
+            Select a brand to browse its product catalog.
           </p>
         </div>
 

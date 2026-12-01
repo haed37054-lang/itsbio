@@ -117,9 +117,11 @@ test("catalog pagination gives each real page a canonical URL", async () => {
   assert.equal(filtered.alternates.canonical, info.path);
 });
 
-test("Korean product labels distinguish instruments from compatible accessories", () => {
-  const title = (name) => productSearchMetadata({ name, brand: "Thistle Scientific", path: "/products/thistle" }).title.absolute;
-  assert.match(title("VORTEXM2"), /볼텍스 믹서/);
-  assert.match(title("EZEE Quantum 10 Refrigerated Centrifuge"), /냉장 원심분리기/);
-  assert.doesNotMatch(title("Rotor for EZEE Quantum 10 Refrigerated Centrifuge"), /냉장 원심분리기/);
+test("product titles use the manufacturer name and catalog number without a translated category", () => {
+  const info = { name: "ItsAgarose Tablets", sku: "ITS0001", brand: "ITSChem", path: "/products/itschem" };
+  const metadata = productSearchMetadata(info);
+  const expected = "ItsAgarose Tablets (ITS0001) | ITSChem | ITSBio 이츠바이오";
+  assert.equal(metadata.title.absolute, expected);
+  assert.equal(metadata.openGraph.title, expected);
+  assert.equal(metadata.twitter.title, expected);
 });

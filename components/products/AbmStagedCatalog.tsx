@@ -60,7 +60,14 @@ export default async function AbmStagedCatalog({
     };
   };
   const pageHref = (nextPage: number) =>
-    `${base}?page=${nextPage}${normalizedQuery ? `&q=${encodeURIComponent(query)}` : ""}`;
+    `${base}${nextPage > 1 ? `?page=${nextPage}${normalizedQuery ? `&q=${encodeURIComponent(query)}` : ""}` : normalizedQuery ? `?q=${encodeURIComponent(query)}` : ""}`;
+  // Keep deep catalog pages reachable without a chain of hundreds of Next links.
+  const jumpStep = Math.max(1, Math.ceil(totalPages / 24));
+  const jumpPages = Array.from(new Set([
+    1,
+    ...Array.from({ length: Math.ceil((totalPages - 1) / jumpStep) }, (_, index) => Math.min(totalPages, 1 + (index + 1) * jumpStep)),
+    totalPages,
+  ])).filter((pageNumber) => pageNumber !== safePage);
 
   return (
     <section className="mt-10" aria-labelledby="abm-catalog-list-title">
@@ -138,14 +145,26 @@ export default async function AbmStagedCatalog({
       )}
 
       {totalPages > 1 ? (
-        <nav className="mt-7 flex items-center justify-between border-t border-neutral-200 pt-5" aria-label="Pagination">
-          {safePage > 1 ? (
-            <Link className="text-sm font-semibold text-neutral-700 hover:text-orange-700" href={pageHref(safePage - 1)} prefetch={false}>← Previous</Link>
-          ) : <span />}
-          <span className="text-sm text-neutral-500">Page {safePage.toLocaleString()} of {totalPages.toLocaleString()}</span>
-          {safePage < totalPages ? (
-            <Link className="text-sm font-semibold text-neutral-700 hover:text-orange-700" href={pageHref(safePage + 1)} prefetch={false}>Next →</Link>
-          ) : <span />}
+        <nav className="mt-7 border-t border-neutral-200 pt-5" aria-label="Pagination">
+          <div className="flex items-center justify-between gap-4">
+            {safePage > 1 ? (
+              <Link className="text-sm font-semibold text-neutral-700 hover:text-orange-700" href={pageHref(safePage - 1)} prefetch={false}>← Previous</Link>
+            ) : <span />}
+            <span className="text-sm text-neutral-500">Page {safePage.toLocaleString()} of {totalPages.toLocaleString()}</span>
+            {safePage < totalPages ? (
+              <Link className="text-sm font-semibold text-neutral-700 hover:text-orange-700" href={pageHref(safePage + 1)} prefetch={false}>Next →</Link>
+            ) : <span />}
+          </div>
+          <details className="mt-4 text-sm text-neutral-600">
+            <summary className="w-fit cursor-pointer font-medium hover:text-orange-700">Browse pages</summary>
+            <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
+              {jumpPages.map((pageNumber) => (
+                <Link key={pageNumber} href={pageHref(pageNumber)} prefetch={false} className="text-orange-700 hover:underline">
+                  {pageNumber.toLocaleString()}
+                </Link>
+              ))}
+            </div>
+          </details>
         </nav>
       ) : null}
     </section>

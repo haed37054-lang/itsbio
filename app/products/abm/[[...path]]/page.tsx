@@ -696,21 +696,32 @@ function renderContentBlocks(
 
 /** -------------------- Page -------------------- */
 
-export async function generateMetadata({ params }: { params: Promise<{ path?: string[] }> }): Promise<Metadata> {
-  const { path = [] } = await params;
+export async function generateMetadata({ params, searchParams }: {
+  params: Promise<{ path?: string[] }>;
+  searchParams?: Promise<{ page?: string; q?: string }>;
+}): Promise<Metadata> {
+  const [{ path = [] }, query] = await Promise.all([params, searchParams]);
+  const requestedPage = Number(query?.page);
+  const pageNumber = Number.isSafeInteger(requestedPage) && requestedPage > 1 ? requestedPage : 1;
+  const searchVariant = Boolean(query?.q?.trim());
+  const paginatedPath = (basePath: string) => searchVariant || pageNumber === 1 ? basePath : `${basePath}?page=${pageNumber}`;
+  const withListingMetadata = (metadata: Metadata, basePath: string): Metadata => ({
+    ...metadata,
+    alternates: { canonical: paginatedPath(basePath) },
+    ...(searchVariant ? { robots: { index: false, follow: true } } : {}),
+  });
   if (path.length === 0) {
-    return {
+    return withListingMetadata({
       title: "Applied Biological Materials (ABM) 제품",
       description: "Browse ABM cell lines, enzymes, genetic research reagents, vectors, and laboratory materials supplied by ITSBio in Korea.",
-      alternates: { canonical: "/products/abm" },
-    };
+    }, "/products/abm");
   }
 
   const group = path.length === 1 && ABM_PRODUCT_GROUPS.find(({ slug }) => slug === path[0]);
-  if (group) return catalogCategoryMetadata({
+  if (group) return withListingMetadata(catalogCategoryMetadata({
     title: group.slug === "cellular-materials" ? "Cell Biology & Cellular Materials" : group.title,
     brand: "ABM", path: group.href, description: group.description,
-  });
+  }), group.href);
   if (!ABM_ROOTS.includes(path[0] as (typeof ABM_ROOTS)[number])) return {};
 
   const url = `/products/abm/${path.map(encodeURIComponent).join("/")}`;
@@ -725,7 +736,7 @@ export async function generateMetadata({ params }: { params: Promise<{ path?: st
   const title = abmCategoryLabel(url, menuTitle || stripBrandSuffix(record?.title || humanizeSegment(path.at(-1) || "")));
   const description = record?.summary || (reviewed?.html.match(/<p\b[^>]*>([\s\S]*?)<\/p>/i)?.[1]
     ? searchText(reviewed.html.match(/<p\b[^>]*>([\s\S]*?)<\/p>/i)![1]).slice(0, 200) : undefined);
-  return catalogCategoryMetadata({ title, brand: "ABM", path: url, description });
+  return withListingMetadata(catalogCategoryMetadata({ title, brand: "ABM", path: url, description }), url);
 }
 
 export default async function AbmProductsPathPage({

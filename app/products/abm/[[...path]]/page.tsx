@@ -711,17 +711,29 @@ export async function generateMetadata({ params, searchParams }: {
     ...(searchVariant ? { robots: { index: false, follow: true } } : {}),
   });
   if (path.length === 0) {
-    return withListingMetadata({
+    return {
       title: "Applied Biological Materials (ABM) 제품",
       description: "Browse ABM cell lines, enzymes, genetic research reagents, vectors, and laboratory materials supplied by ITSBio in Korea.",
-    }, "/products/abm");
+      alternates: { canonical: "/products/abm" },
+    };
   }
 
   const group = path.length === 1 && ABM_PRODUCT_GROUPS.find(({ slug }) => slug === path[0]);
-  if (group) return withListingMetadata(catalogCategoryMetadata({
+  if (group) return catalogCategoryMetadata({
     title: group.slug === "cellular-materials" ? "Cell Biology & Cellular Materials" : group.title,
     brand: "ABM", path: group.href, description: group.description,
-  }), group.href);
+  });
+  if (path[0] === "products" || path[0] === "services") {
+    const kind = path[0] === "products" ? "product" : "service";
+    const basePath = `/products/abm/${path.map(encodeURIComponent).join("/")}`;
+    const category = kind === "service" ? findAbmServiceCategory(path.slice(1)) : findAbmCatalogGroup(kind, path[1]);
+    const metadata = catalogCategoryMetadata({
+      title: category?.title || (kind === "product" ? "ABM Products" : "ABM Services"),
+      brand: "ABM", path: basePath,
+      description: category && "description" in category ? category.description : undefined,
+    });
+    return path.length > 1 ? withListingMetadata(metadata, basePath) : metadata;
+  }
   if (!ABM_ROOTS.includes(path[0] as (typeof ABM_ROOTS)[number])) return {};
 
   const url = `/products/abm/${path.map(encodeURIComponent).join("/")}`;
